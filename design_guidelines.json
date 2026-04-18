@@ -1,0 +1,112 @@
+{
+  "theme": "light",
+  "archetype": "4 (Swiss & High-Contrast)",
+  "vibe": "Industrial, reliable, efficient, professional",
+  "design_philosophy": "Mobile-first information architecture. Dashboards prioritize 3-4 key metrics for quick scans while in transit. Dense but clear 'Control Room' grid for admin, and generous touch targets (min 48px height) for mobile mechanics. High contrast text and borders to ensure readability in bright garage environments.",
+  "colors": {
+    "background": "#F8F9FA",
+    "surface": "#FFFFFF",
+    "text_primary": "#0F172A",
+    "text_secondary": "#475569",
+    "border": "#E2E8F0",
+    "primary": "#1E293B",
+    "primary_hover": "#0F172A",
+    "dark_touches": "#121212",
+    "status": {
+      "pending": {
+        "bg": "bg-amber-100",
+        "text": "text-amber-900",
+        "border": "border-amber-300",
+        "indicator": "bg-amber-500"
+      },
+      "in_progress": {
+        "bg": "bg-blue-100",
+        "text": "text-blue-900",
+        "border": "border-blue-300",
+        "indicator": "bg-blue-500"
+      },
+      "completed": {
+        "bg": "bg-emerald-100",
+        "text": "text-emerald-900",
+        "border": "border-emerald-300",
+        "indicator": "bg-emerald-500"
+      },
+      "delayed": {
+        "bg": "bg-rose-100",
+        "text": "text-rose-900",
+        "border": "border-rose-300",
+        "indicator": "bg-rose-500"
+      }
+    }
+  },
+  "typography": {
+    "fonts": {
+      "heading": "Work Sans",
+      "body": "IBM Plex Sans"
+    },
+    "hierarchy": {
+      "h1": "text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900",
+      "h2": "text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900",
+      "h3": "text-xl sm:text-2xl font-medium tracking-tight text-slate-800",
+      "body": "text-base leading-relaxed text-slate-700",
+      "small": "text-sm text-slate-500 uppercase tracking-[0.1em]",
+      "tiny_label": "text-xs font-semibold uppercase tracking-wider"
+    }
+  },
+  "spacing_and_layout": {
+    "mobile_first_principles": "Touch targets must be at least 48px high. Generous padding inside cards (p-4 or p-6). Bottom navigation bar fixed at bottom for easy thumb reach on mobile.",
+    "container_padding": "px-4 sm:px-6 lg:px-8",
+    "timeline_layout": "Vertical line on the left using 'border-l-2 border-slate-200 ml-[15px]'. Appointment cards overlap the timeline with an absolute positioned dot indicator. Use 2h blocks (08h, 10h, 12h, 14h, 16h, 18h) with 'min-h-[120px]' to visually separate time segments.",
+    "dashboard_grid": "Mode B: 'Control Room' Grid. 'grid-cols-1 md:grid-cols-3 lg:grid-cols-4'. Tight gaps ('gap-4' or 'gap-6'). Every pixel utilized.",
+    "tv_panel_mode": "Invert theme to dark mode for high visibility at a distance: 'bg-slate-950 text-white'. Massive typography. No interactions, auto-scrolling content vertically if required."
+  },
+  "components": {
+    "buttons": "min-h-[48px] px-6 py-3 rounded-md font-medium transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2 w-full sm:w-auto",
+    "cards": "bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden. Never use heavy drop shadows. Stick to crisp 1px borders.",
+    "bottom_nav": "fixed bottom-0 left-0 w-full bg-white border-t border-slate-200 pb-safe z-50 flex justify-around items-center h-16 md:hidden",
+    "desktop_nav": "hidden md:flex fixed top-0 left-0 h-full w-64 bg-slate-900 text-white flex-col border-r border-slate-800",
+    "inputs": "Shadcn components heavily customized. 'h-12' (48px) for mobile-friendly typing. 'bg-white border-slate-300 focus:border-slate-900 focus:ring-slate-900'",
+    "modals": "Bottom-sheet style on mobile (slide up from bottom using Shadcn Sheet), standard centered dialog on desktop (Shadcn Dialog)."
+  },
+  "motion_and_interactions": {
+    "hover_states": "-translate-y-[2px] shadow-md transition-all duration-200",
+    "active_states": "scale-[0.98]",
+    "page_transitions": "opacity-0 to opacity-100 ease-in-out duration-300"
+  },
+  "icons_and_assets": {
+    "icon_library": "lucide-react",
+    "icon_style": "stroke-width 2, clean, geometric."
+  },
+  "testing": {
+    "attributes": "data-testid on all interactive elements. e.g., 'data-testid=\"login-submit-button\"', 'data-testid=\"update-status-btn\"', 'data-testid=\"filter-mechanic\"'"
+  },
+  "media": {
+    "images": [
+      {
+        "category": "login_background",
+        "url": "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&q=80&w=2000",
+        "description": "Modern, clean mechanic workshop background"
+      },
+      {
+        "category": "mechanic_avatar",
+        "url": "https://images.unsplash.com/photo-1656156775155-7404564589e4?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDF8MHwxfHNlYXJjaHwxfHxtZWNoYW5pYyUyMHBvcnRyYWl0fGVufDB8fHx8MTc3NjUxNjQ5OXww&ixlib=rb-4.1.0&q=85",
+        "description": "Mechanic portrait for user profile or team list"
+      },
+      {
+        "category": "decorative_car",
+        "url": "https://images.unsplash.com/photo-1573940340101-60e2fc3f7053?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODh8MHwxfHNlYXJjaHwxfHxjYXIlMjBlbmdpbmUlMjBjbG9zZSUyMHVwfGVufDB8fHx8MTc3NjUxNjQ5OXww&ixlib=rb-4.1.0&q=85",
+        "description": "Car detail for marketing/dashboard accent"
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Install `lucide-react` for icons.",
+    "Implement layout as a mobile-first PWA, with a fixed bottom navigation on small screens (<md) and a left sidebar navigation on larger screens.",
+    "For the daily timeline, generate structural blocks representing 08h to 18h with 2h intervals. Position appointment cards relative to these timeslots.",
+    "The TV panel should be a dedicated route (e.g., `/tv-panel`) rendering an inverted dark mode view, optimized for large screens without any touch/click interactions.",
+    "Use pure HTML and Tailwind for the login page, utilizing the login_background image as a heavy overlay.",
+    "Use Shadcn UI extensively for forms, dialogs, tabs, and complex UI, ensuring touch targets are overridden to be at least 48px.",
+    "Ensure the dashboard utilizes the 'Control Room' grid bento box concept, maximizing data density securely.",
+    "Apply `data-testid` explicitly on all actionable elements and dynamic list items."
+  ]
+}
