@@ -162,30 +162,69 @@ const Row = ({ icon: Icon, label, value }) => (
 );
 
 function NewDialog({ onClose, onCreated, mecanicos, veiculos, servicos, defaultDate }) {
-  const [f, setF] = useState({ veiculo_id: "", mecanico_id: "", servico_id: "", data: defaultDate, hora_inicio: "08:00", hora_fim: "10:00", descricao: "" });
+  const [f, setF] = useState({ veiculo_id: "", mecanico_id: "", servico_id: "", data: defaultDate, slot: "", descricao: "" });
   const [saving, setSaving] = useState(false);
+  const [busyAgs, setBusyAgs] = useState([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
+
+  useEffect(() => {
+    if (!f.mecanico_id || !f.data) { setBusyAgs([]); return; }
+    setLoadingSlots(true);
+    api.get("/agendamentos", { params: { data: f.data, mecanico_id: f.mecanico_id } })
+      .then(r => setBusyAgs(r.data))
+      .catch(() => setBusyAgs([]))
+      .finally(() => setLoadingSlots(false));
+  }, [f.mecanico_id, f.data]);
+
+  const toMin = (hm) => { const [h, m] = hm.split(":"); return +h * 60 + +m; };
+  const isBlockBusy = (ini, fim) => {
+    const ni = toMin(ini), nf = toMin(fim);
+    return busyAgs.some(a => { const ai = toMin(a.hora_inicio), af = toMin(a.hora_fim); return ni < af && nf > ai; });
+  };
+  const availableSlots = BLOCKS.map(([ini, fim]) => ({ ini, fim, busy: isBlockBusy(ini, fim) }));
+  const hasMecData = f.mecanico_id && f.data;
+  const freeCount = availableSlots.filter(s => !s.busy).length;
+
   const submit = async () => {
+    if (!f.slot) { toast.error("Selecione um horário disponível"); return; }
+    const [hora_inicio, hora_fim] = f.slot.split("|");
     setSaving(true);
-    try { await api.post("/agendamentos", f); toast.success("Agendamento criado"); onCreated(); }
+    try { await api.post("/agendamentos", { ...f, hora_inicio, hora_fim }); toast.success("Agendamento criado"); onCreated(); }
     catch (e) { toast.error(e.response?.data?.detail || "Erro"); }
     finally { setSaving(false); }
   };
+
   return (
     <Dialog open onOpenChange={onClose}>
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto" data-testid="new-dialog">
         <DialogHeader><DialogTitle className="font-heading text-2xl">Novo agendamento</DialogTitle></DialogHeader>
         <div className="space-y-3">
           <Field label="Veículo / Cliente"><Select value={f.veiculo_id} onValueChange={v => setF({...f, veiculo_id: v})}><SelectTrigger className="h-11" data-testid="new-veiculo"><SelectValue placeholder="Selecionar" /></SelectTrigger><SelectContent>{veiculos.map(v => <SelectItem key={v.id} value={v.id}>{v.cliente_nome} · {v.placa}</SelectItem>)}</SelectContent></Select></Field>
-          <Field label="Mecânico"><Select value={f.mecanico_id} onValueChange={v => setF({...f, mecanico_id: v})}><SelectTrigger className="h-11" data-testid="new-mecanico"><SelectValue placeholder="Selecionar" /></SelectTrigger><SelectContent>{mecanicos.map(m => <SelectItem key={m.id} value={m.id}>{m.nome}</SelectItem>)}</SelectContent></Select></Field>
           <Field label="Serviço"><Select value={f.servico_id} onValueChange={v => setF({...f, servico_id: v})}><SelectTrigger className="h-11" data-testid="new-servico"><SelectValue placeholder="Selecionar" /></SelectTrigger><SelectContent>{servicos.map(s => <SelectItem key={s.id} value={s.id}>{s.nome}</SelectItem>)}</SelectContent></Select></Field>
-          <div className="grid grid-cols-3 gap-2">
-            <Field label="Data"><Input type="date" value={f.data} onChange={e => setF({...f, data: e.target.value})} className="h-11" data-testid="new-data" /></Field>
-            <Field label="Início"><Input type="time" value={f.hora_inicio} onChange={e => setF({...f, hora_inicio: e.target.value})} className="h-11" data-testid="new-hi" /></Field>
-            <Field label="Fim"><Input type="time" value={f.hora_fim} onChange={e => setF({...f, hora_fim: e.target.value})} className="h-11" data-testid="new-hf" /></Field>
+          <div className="grid grid-cols-2 gap-2">
+            <Field label="Data"><Input type="date" value={f.data} onChange={e => setF({...f, data: e.target.value, slot: ""})} className="h-11" data-testid="new-data" /></Field>
+            <Field label="Mecânico"><Select value={f.mecanico_id} onValueChange={v => setF({...f, mecanico_id: v, slot: ""})}><SelectTrigger className="h-11" data-testid="new-mecanico"><SelectValue placeholder="Selecionar" /></SelectTrigger><SelectContent>{mecanicos.map(m => <SelectItem key={m.id} value={m.id}>{m.nome}</SelectItem>)}</SelectContent></Select></Field>
           </div>
+          <Field label={hasMecData ? `Horários disponíveis ${loadingSlots ? "(carregando...)" : `(${freeCount} livres)`}` : "Horário (escolha o mecânico e a data primeiro)"}>
+            <div className="grid grid-cols-2 gap-2" data-testid="slots-grid">
+              {!hasMecData && <div className="col-span-2 text-xs text-slate-400 italic p-3 border rounded-md text-center">Selecione data e mecânico acima</div>}
+              {hasMecData && availableSlots.map(s => {
+                const val = `${s.ini}|${s.fim}`;
+                const selected = f.slot === val;
+                return (
+                  <button key={val} type="button" disabled={s.busy} onClick={() => setF({...f, slot: val})}
+                    data-testid={`slot-${s.ini}`}
+                    className={`h-12 rounded-md border text-sm font-medium transition-all ${s.busy ? "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed line-through" : selected ? "bg-slate-900 text-white border-slate-900" : "bg-white border-slate-300 hover:border-slate-900"}`}>
+                    {s.ini}–{s.fim}{s.busy && " · ocupado"}
+                  </button>
+                );
+              })}
+              {hasMecData && freeCount === 0 && !loadingSlots && <div className="col-span-2 text-xs text-rose-600 p-2 text-center">Este mecânico não tem horários livres nesta data.</div>}
+            </div>
+          </Field>
           <Field label="Descrição / Reclamação"><Textarea value={f.descricao} onChange={e => setF({...f, descricao: e.target.value})} data-testid="new-desc" /></Field>
         </div>
-        <DialogFooter><Button variant="outline" onClick={onClose}>Cancelar</Button><Button onClick={submit} disabled={saving || !f.veiculo_id || !f.mecanico_id || !f.servico_id} className="bg-slate-900 hover:bg-slate-800" data-testid="save-new-btn">{saving ? "Salvando..." : "Salvar"}</Button></DialogFooter>
+        <DialogFooter><Button variant="outline" onClick={onClose}>Cancelar</Button><Button onClick={submit} disabled={saving || !f.veiculo_id || !f.mecanico_id || !f.servico_id || !f.slot} className="bg-slate-900 hover:bg-slate-800" data-testid="save-new-btn">{saving ? "Salvando..." : "Salvar"}</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   );
